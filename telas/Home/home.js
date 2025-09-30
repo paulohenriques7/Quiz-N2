@@ -25,7 +25,7 @@ export default function Home({ navigation }) {
   const [temasDisponiveis, setTemasDisponiveis] = useState([]);
   const [activeTab, setActiveTab] = useState('home');
 
-  // Novos estados para seleção do quiz
+  //seleção do quiz
   const [selectedTema, setSelectedTema] = useState(null);
   const [selectedQuantity, setSelectedQuantity] = useState(5);
 
@@ -265,46 +265,157 @@ export default function Home({ navigation }) {
             activeTab === 'questions' && styles.navTextActive
           ]}>Perguntas</Text>
         </TouchableOpacity>
+        <TouchableOpacity 
+          style={[styles.navItem, activeTab === 'quiz' && styles.navItemActive]}
+          onPress={() => {
+            setActiveTab('quiz');
+            navigation.navigate('ConfigurarQuiz');
+          }}
+        >
+          <Ionicons 
+            name="play-circle" 
+            size={24} 
+            color={activeTab === 'quiz' ? '#4361EE' : '#94A3B8'} 
+          />
+          <Text style={[
+            styles.navText, 
+            activeTab === 'quiz' && styles.navTextActive
+          ]}>Quiz</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Modal Quiz Rápido */}
       <Modal
-        animationType="slide"
+        animationType="fade"
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
+            {/* Header do Modal */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Selecionar Tema</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#FFFFFF" />
+              <View style={styles.modalTitleContainer}>
+                <Ionicons name="play-circle" size={28} color="#4CC9F0" />
+                <Text style={styles.modalTitle}>Configurar Quiz</Text>
+              </View>
+              <TouchableOpacity 
+                style={styles.closeButton}
+                onPress={() => setModalVisible(false)}
+              >
+                <Ionicons name="close" size={24} color="#94A3B8" />
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={styles.quizOptions}>
-              {temasDisponiveis.map((tema) => (
-                <TouchableOpacity
-                  key={tema.id}
-                  style={styles.quizOption}
-                  onPress={() => selecionarTema(tema)}
-                >
-                  <View
+            {/* Seção de Quantidade */}
+            <View style={styles.sectionContainer}>
+              <Text style={styles.sectionLabel}>Quantidade de Perguntas</Text>
+              <Text style={styles.sectionDescription}>Escolha quantas perguntas deseja responder</Text>
+              
+              <View style={styles.quantityGrid}>
+                {[5, 10, 15, 20].map((quantity) => (
+                  <TouchableOpacity
+                    key={quantity}
                     style={[
-                      styles.temaCor,
-                      { backgroundColor: tema.color || '#4361EE' }
+                      styles.quantityCard,
+                      selectedQuantity === quantity && styles.quantityCardSelected
                     ]}
-                  />
-                  <View>
-                    <Text style={styles.quizOptionTitle}>{tema.name}</Text>
-                    <Text style={styles.quizOptionSubtitle}>
-                      {tema.description || 'Sem descrição'}
+                    onPress={() => setSelectedQuantity(quantity)}
+                  >
+                    <Text style={[
+                      styles.quantityNumber,
+                      selectedQuantity === quantity && styles.quantityNumberSelected
+                    ]}>
+                      {quantity}
                     </Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+                    <Text style={[
+                      styles.quantityLabel,
+                      selectedQuantity === quantity && styles.quantityLabelSelected
+                    ]}>
+                      perguntas
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* Seção de Temas */}
+            <View style={styles.sectionContainer}>
+              <Text style={styles.sectionLabel}>Selecionar Tema</Text>
+              <Text style={styles.sectionDescription}>Escolha o tema do quiz</Text>
+              
+              <ScrollView 
+                style={styles.themesList}
+                showsVerticalScrollIndicator={false}
+              >
+                {temasDisponiveis.map((tema) => (
+                  <TouchableOpacity
+                    key={tema.id}
+                    style={[
+                      styles.themeItem,
+                      selectedTema?.id === tema.id && styles.themeItemSelected
+                    ]}
+                    onPress={() => setSelectedTema(tema)}
+                  >
+                    <View style={styles.themeColorContainer}>
+                      <View 
+                        style={[
+                          styles.themeColor,
+                          { backgroundColor: tema.color || '#4361EE' }
+                        ]} 
+                      />
+                    </View>
+                    
+                    <View style={styles.themeInfo}>
+                      <Text style={styles.themeName}>{tema.name}</Text>
+                      <Text style={styles.themeDescription} numberOfLines={1}>
+                        {tema.description || 'Sem descrição'}
+                      </Text>
+                      <View style={styles.themeStats}>
+                        <Ionicons name="document-text" size={12} color="#94A3B8" />
+                        <Text style={styles.themeStatText}>
+                          {tema.questions || 0} perguntas disponíveis
+                        </Text>
+                      </View>
+                    </View>
+                    
+                    <View style={styles.selectionIndicator}>
+                      {selectedTema?.id === tema.id ? (
+                        <Ionicons name="checkmark-circle" size={24} color="#4CC9F0" />
+                      ) : (
+                        <View style={styles.unselectedCircle} />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+
+            {/* Botão de Ação */}
+            <View style={styles.actionContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.startButton,
+                  (!selectedTema || !selectedQuantity) && styles.startButtonDisabled
+                ]}
+                onPress={iniciarQuiz}
+                disabled={!selectedTema || !selectedQuantity}
+              >
+                <Ionicons name="play" size={20} color="#FFFFFF" />
+                <Text style={styles.startButtonText}>
+                  {selectedTema && selectedQuantity 
+                    ? `Iniciar Quiz - ${selectedQuantity} perguntas`
+                    : 'Selecione um tema e quantidade'
+                  }
+                </Text>
+              </TouchableOpacity>
+              
+              {selectedTema && selectedTema.questions < selectedQuantity && (
+                <Text style={styles.warningText}>
+                  ⚠️ Este tema possui apenas {selectedTema.questions} perguntas
+                </Text>
+              )}
+            </View>
           </View>
         </View>
       </Modal>
@@ -315,7 +426,7 @@ export default function Home({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#121212' },
   header: {
-    flexDirection: 'row',
+ flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 15,
@@ -376,21 +487,7 @@ const styles = StyleSheet.create({
   progressPercentage: { fontSize: 14, color: '#4361EE', fontWeight: '600' },
   progressBar: { height: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 4 },
   progressFill: { height: '100%', backgroundColor: '#4CC9F0', borderRadius: 4 },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20
-  },
-  modalContent: { backgroundColor: '#1E1E2E', borderRadius: 16, padding: 25, width: '100%', maxWidth: 400 },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  modalTitle: { fontSize: 20, fontWeight: '600', color: '#4CC9F0' },
-  quizOptions: { gap: 15 },
-  quizOption: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: 15, marginBottom: 12 },
-  quizOptionTitle: { fontSize: 16, color: '#FFF', fontWeight: '500' },
-  quizOptionSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.7)' },
-    bottomNav: {
+  bottomNav: {
     flexDirection: 'row',
     backgroundColor: '#1E1E2E',
     paddingVertical: 12,
@@ -409,9 +506,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 5,
   },
-  navItemActive: {
-    // Estilo para item ativo
-  },
   navText: {
     fontSize: 10,
     color: '#94A3B8',
@@ -421,5 +515,175 @@ const styles = StyleSheet.create({
     color: '#4361EE',
     fontWeight: '600',
   },
-  temaCor: { width: 18, height: 18, borderRadius: 9, marginRight: 10 }
+
+  // NOVOS ESTILOS DO MODAL MELHORADO
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#1E1E2E',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '90%',
+    paddingBottom: 30,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+  },
+  modalTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#4CC9F0',
+  },
+  closeButton: {
+    padding: 5,
+  },
+  sectionContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.05)',
+  },
+  sectionLabel: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 5,
+  },
+  sectionDescription: {
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.7)',
+    marginBottom: 15,
+  },
+  quantityGrid: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  quantityCard: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 15,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  quantityCardSelected: {
+    backgroundColor: 'rgba(76, 201, 240, 0.2)',
+    borderColor: '#4CC9F0',
+  },
+  quantityNumber: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  quantityNumberSelected: {
+    color: '#4CC9F0',
+  },
+  quantityLabel: {
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.7)',
+    marginTop: 2,
+  },
+  quantityLabelSelected: {
+    color: '#4CC9F0',
+  },
+  themesList: {
+    maxHeight: 200,
+  },
+  themeItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 12,
+    marginBottom: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  themeItemSelected: {
+    backgroundColor: 'rgba(76, 201, 240, 0.1)',
+    borderColor: '#4CC9F0',
+  },
+  themeColorContainer: {
+    marginRight: 12,
+  },
+  themeColor: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+  },
+  themeInfo: {
+    flex: 1,
+  },
+  themeName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 2,
+  },
+  themeDescription: {
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.7)',
+    marginBottom: 4,
+  },
+  themeStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  themeStatText: {
+    fontSize: 11,
+    color: '#94A3B8',
+  },
+  selectionIndicator: {
+    marginLeft: 10,
+  },
+  unselectedCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  actionContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 15,
+  },
+  startButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#4361EE',
+    padding: 16,
+    borderRadius: 12,
+    gap: 10,
+  },
+  startButtonDisabled: {
+    backgroundColor: 'rgba(67, 97, 238, 0.5)',
+  },
+  startButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  warningText: {
+    fontSize: 12,
+    color: '#F56565',
+    textAlign: 'center',
+    marginTop: 8,
+  },
 });

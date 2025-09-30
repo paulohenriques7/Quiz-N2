@@ -359,7 +359,7 @@ export async function getQuestionsWithAlternatives(themeId, limit = 10) {
 
     for (let q of questions) {
         q.alternatives = await db.getAllAsync(
-            'SELECT * FROM alternatives WHERE question_id = ? ORDER BY id',
+            'SELECT * FROM alternatives WHERE question_id = ?',
             [q.id]
         );
     }

@@ -68,7 +68,7 @@ export default function ListagemPerguntas({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.navigate('Home')}>
           <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Perguntas Cadastradas</Text>
@@ -111,14 +111,12 @@ export default function ListagemPerguntas({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#121212' },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 15,
-    backgroundColor: '#4361EE',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20,paddingVertical: 20, backgroundColor: '#4361EE',
   },
-  headerTitle: { color: '#FFF', fontSize: 18, fontWeight: '600' },
-  content: { padding: 15 },
+  headerTitle: {
+    fontSize: 18, fontWeight: '600', color: '#FFFFFF',
+  },
+  content: { padding: 15, padding: 20,},
   card: {
     backgroundColor: '#1E1E2E',
     padding: 15,

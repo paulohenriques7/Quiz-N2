@@ -14,6 +14,7 @@ import {
 
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getAllThemes, addQuestion, addAlternative, updateQuestion, getQuestionWithAlternatives } from '../../services/dbServices';
 
 
@@ -42,7 +43,7 @@ export default function CadastroPergunta({ navigation, route }) {
           setFormData({
             id: data.id,
             pergunta: data.question,
-            tema: { id: data.theme_id }, // o nome aparecerá depois que carregar os temas
+            tema: { id: data.theme_id },
             explicacao: '',
             alternativas: data.alternatives.map((alt, idx) => ({
               id: idx + 1,
@@ -161,8 +162,8 @@ export default function CadastroPergunta({ navigation, route }) {
     }
   };
 
-  // Item de alternativa memoizado (evita perder foco)
-  const AlternativaItem = memo(({ alternativa, index }) => (
+  // Item de alternativa memorizado (evita perder foco)
+  const AlternativaItem = memo(({ alternativa, index, onChange, onToggleCorrect }) => (
     <View style={styles.alternativaContainer}>
       <View style={styles.alternativaHeader}>
         <Text style={styles.alternativaLabel}>
@@ -171,8 +172,11 @@ export default function CadastroPergunta({ navigation, route }) {
 
         <View style={styles.alternativaActions}>
           <TouchableOpacity
-            style={[styles.corretaButton, alternativa.correta && styles.corretaButtonSelecionada]}
-            onPress={() => handleAlternativaCorreta(alternativa.id)}
+            style={[
+              styles.corretaButton,
+              alternativa.correta && styles.corretaButtonSelecionada
+            ]}
+            onPress={() => onToggleCorrect(alternativa.id)}
           >
             <Ionicons
               name="checkmark"
@@ -196,8 +200,9 @@ export default function CadastroPergunta({ navigation, route }) {
         placeholder={`Digite a alternativa ${String.fromCharCode(65 + index)}...`}
         placeholderTextColor="#94A3B8"
         value={alternativa.texto}
-        onChangeText={(text) => handleAlternativaChange(alternativa.id, 'texto', text)}
+        onChangeText={(text) => onChange(alternativa.id, 'texto', text)}
         multiline={true}
+        blurOnSubmit={false}
         keyboardType="default"
       />
     </View>
@@ -284,21 +289,24 @@ export default function CadastroPergunta({ navigation, route }) {
 
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+        enableOnAndroid={true}
+        extraScrollHeight={20} // opcional: espaço extra para não cobrir inputs
       >
-        <ScrollView
-          contentContainerStyle={styles.listContent}
-          keyboardShouldPersistTaps="handled"
-          nestedScrollEnabled={true}
-        >
-          <ListHeader />
+        <ListHeader />
 
-          {formData.alternativas.map((alt, index) => (
-            <AlternativaItem key={alt.id} alternativa={alt} index={index} />
-          ))}
+        {formData.alternativas.map((alt, index) => (
+          <AlternativaItem
+            key={alt.id}
+            alternativa={alt}
+            index={index}
+            onChange={handleAlternativaChange}
+            onToggleCorrect={handleAlternativaCorreta}
+          />
+        ))}
 
-          <ListFooter />
-        </ScrollView>
+        <ListFooter />
       </KeyboardAvoidingView>
 
       {/* Modal Temas */}
@@ -324,7 +332,7 @@ export default function CadastroPergunta({ navigation, route }) {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </SafeAreaView >
   );
 }
 

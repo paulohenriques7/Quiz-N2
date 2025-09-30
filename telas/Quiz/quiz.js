@@ -170,8 +170,8 @@ export default function Quiz({ route, navigation }) {
 
 
         // Mostra a errada do usuário em vermelho
-        if (alternativeIndex === selectedAnswer && alternativeIndex !== currentQuestion.correct_answer) { // Mude para currentQuestion
-            return '#F56565'; // Vermelho para resposta errada do usuário
+        if (alternativeIndex === selectedAnswer && alternativeIndex !== (currentQuestion.correct_answer - 1)) {
+            return '#F56565'; // vermelho
         }
 
         return '#2D3748'; // Cor padrão
@@ -391,9 +391,9 @@ export default function Quiz({ route, navigation }) {
                                 styles.alternativeButton,
                                 {
                                     backgroundColor: getAnswerColor(idx),
-                                    borderColor: selectedAnswer === idx ?
-                                        (idx === question.correct_answer ? '#48BB78' : '#F56565') :
-                                        'transparent',
+                                    borderColor: selectedAnswer === idx
+                                        ? (idx === (question.correct_answer - 1) ? '#48BB78' : '#F56565')
+                                        : 'transparent',
                                     borderWidth: selectedAnswer === idx ? 2 : 0
                                 }
                             ]}
